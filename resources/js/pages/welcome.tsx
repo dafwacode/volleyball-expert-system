@@ -61,6 +61,16 @@ export default function Welcome({ canRegister }: { canRegister?: boolean }) {
                         </Link>
                     </div>
                 </div>
+
+                <footer className="absolute bottom-0 w-full text-center py-6 z-20">
+                    <p className="text-gray-400 text-sm">
+                        Copyright &copy; 2026 Sistem Pakar Bola Voli
+                        <span className="mx-2">|</span>
+                        <Link href="/about" className="text-indigo-400 hover:text-indigo-300 transition underline-offset-4 hover:underline">
+                            Tentang Proyek & Tim Pengembang
+                        </Link>
+                    </p>
+                </footer>
             </div>
         </>
     );
