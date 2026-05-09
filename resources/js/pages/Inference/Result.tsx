@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 
-export default function Result({ triggered_rules, selected_facts }: { triggered_rules: any[], selected_facts: any[] }) {
-    const hasMatch = triggered_rules && triggered_rules.length > 0;
+export default function Result({ rule, triggering_facts, selected_facts }: { rule: any, triggering_facts: any[], selected_facts: any[] }) {
+    const hasMatch = !!rule;
 
     return (
         <>
@@ -31,77 +31,68 @@ export default function Result({ triggered_rules, selected_facts }: { triggered_
                                 )}
                             </div>
                             <h2 className="text-3xl font-extrabold text-white mb-2">
-                                {hasMatch ? `Pelanggaran teridentifikasi (${triggered_rules.length})` : 'Tidak Ada Pelanggaran (No Violation)'}
+                                {hasMatch ? 'Pelanggaran teridentifikasi' : 'Tidak Ada Pelanggaran (No Violation)'}
                             </h2>
                             <p className="text-white/80 text-lg">
-                                {hasMatch ? 'Sistem pakar mengkalkulasi kumpulan aturan yang dilanggar melalui multi-match data pipeline:' : 'The provided facts do not map to any known fouls.'}
+                                {hasMatch ? 'Sistem pakar mengidentifikasi aturan yang dilanggar:' : 'The provided facts do not map to any known fouls.'}
                             </p>
                         </div>
 
-                        {/* Body - Triggered Rules Multi-Match Area */}
+                        {/* Body - Single Rule Match Area */}
                         <div className="bg-white px-6 py-8 sm:p-10">
                             {hasMatch && (
                                 <div className="space-y-6">
-                                    {triggered_rules.map((rule, idx) => {
-                                        // Dynamically determine AND / OR logic badge
-                                        const logicType = rule.rule_conditions && rule.rule_conditions.length > 1 ? 'AND' : 'OR';
+                                    <div className="border border-red-100 bg-white shadow-sm rounded-xl overflow-hidden flex flex-col hover:border-red-300 transition-colors">
+                                        {/* Card Header */}
+                                        <div className="p-4 bg-gray-50 border-b border-gray-100 flex flex-wrap items-center">
+                                            <h3 className="text-xl font-bold text-gray-900">
+                                                {rule.goal_name}
+                                            </h3>
+                                        </div>
                                         
-                                        return (
-                                            <div key={idx} className="border border-red-100 bg-white shadow-sm rounded-xl overflow-hidden flex flex-col hover:border-red-300 transition-colors">
-                                                {/* Card Header Flexbox */}
-                                                <div className="p-4 bg-gray-50 border-b border-gray-100 flex flex-wrap items-center">
-                                                    <h3 className="text-xl font-bold text-gray-900">
-                                                        {rule.goal_name}
-                                                    </h3>
-                                                </div>
-                                                
-                                                {/* Card Body */}
-                                                <div className="p-5 text-gray-700 leading-relaxed md:text-lg">
-                                                    <p>{rule.output_description}</p>
-                                                </div>
-                                                
-                                                {/* Card Footer */}
-                                                <div className="p-4 bg-gray-50 border-t border-gray-100 text-sm flex flex-col gap-2">
-                                                    <span className="font-bold text-gray-600">Fakta pemicu:</span>
-                                                    <ul className="list-disc pl-5 mt-1 space-y-1 text-gray-700">
-                                                        {rule.triggering_facts?.map((f: any) => (
-                                                            <li key={f.id}>{f.description}</li>
-                                                        ))}
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
+                                        {/* Card Body */}
+                                        <div className="p-5 text-gray-700 leading-relaxed md:text-lg">
+                                            <p>{rule.output_description}</p>
+                                        </div>
+                                        
+                                        {/* Card Footer */}
+                                        <div className="p-4 bg-gray-50 border-t border-gray-100 text-sm flex flex-col gap-2">
+                                            <span className="font-bold text-gray-600">Fakta pemicu:</span>
+                                            <ul className="list-disc pl-5 mt-1 space-y-1 text-gray-700">
+                                                {triggering_facts?.map((f: any) => (
+                                                    <li key={f.id}>{f.description.replace(/^(F\d+[\s\-:]*)/i, '')}</li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
 
-                            {/* Fallback View (No Match) */}
-                            {!hasMatch && (
-                                <div>
-                                    <h3 className="text-sm font-bold tracking-widest text-gray-500 uppercase mb-4 flex items-center gap-2">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-                                        Facts Evaluated
-                                    </h3>
-                                    {selected_facts && selected_facts.length > 0 ? (
-                                        <ul className="space-y-3">
-                                            {selected_facts.map((fact) => (
-                                                <li key={fact.id} className="flex gap-4 p-4 rounded-lg bg-gray-50 border border-gray-100">
-                                                    <div className="mt-0.5 text-indigo-500">
-                                                        <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
-                                                    </div>
-                                                    <div>
-                                                        <span className="font-medium text-gray-800">{fact.description}</span>
-                                                    </div>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    ) : (
-                                        <div className="p-4 bg-gray-50 text-gray-500 italic rounded-lg border border-gray-100">
-                                            No facts were provided for this evaluation.
-                                        </div>
-                                    )}
-                                </div>
-                            )}
+                            {/* Facts Evaluated Section */}
+                            <div className="mt-8">
+                                <h3 className="text-sm font-bold tracking-widest text-gray-500 uppercase mb-4 flex items-center gap-2">
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                                    📋 FACTS EVALUATED
+                                </h3>
+                                {selected_facts && selected_facts.length > 0 ? (
+                                    <ul className="space-y-3">
+                                        {selected_facts.map((fact) => (
+                                            <li key={fact.id} className="flex gap-4 p-4 rounded-lg bg-gray-50 border border-gray-100">
+                                                <div className="mt-0.5 text-blue-500">
+                                                    <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" /></svg>
+                                                </div>
+                                                <div>
+                                                    <span className="font-medium text-gray-800">{fact.description.replace(/^(F\d+[\s\-:]*)/i, '')}</span>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <div className="p-4 bg-gray-50 text-gray-500 italic rounded-lg border border-gray-100">
+                                        No facts were provided for this evaluation.
+                                    </div>
+                                )}
+                            </div>
                         </div>
                         
                         {/* Footer Options */}

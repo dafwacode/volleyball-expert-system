@@ -38,20 +38,23 @@ class InferenceController extends Controller
         $rules = Rule::with('ruleConditions.fact')->get();
         $selectedFacts = Fact::whereIn('id', $submittedFactIds)->get();
         
-        $triggeredRules = [];
+        $matchedRule = null;
+        $triggeringFacts = [];
 
-        // Forward Chaining algorithm (Multi-Match)
+        // Forward Chaining algorithm (First-Match-Wins)
         foreach ($rules as $rule) {
             if ($rule->isSatisfiedBy($submittedFactIds)) {
+                $matchedRule = $rule;
                 $requiredFactIds = $rule->ruleConditions->pluck('fact_id');
                 // Attach specific triggering facts dynamically
-                $rule->triggering_facts = $selectedFacts->whereIn('id', $requiredFactIds)->values();
-                $triggeredRules[] = $rule;
+                $triggeringFacts = $selectedFacts->whereIn('id', $requiredFactIds)->values();
+                break;
             }
         }
 
         return Inertia::render('Inference/Result', [
-            'triggered_rules' => $triggeredRules,
+            'rule' => $matchedRule,
+            'triggering_facts' => $triggeringFacts,
             'selected_facts' => $selectedFacts,
         ]);
     }
